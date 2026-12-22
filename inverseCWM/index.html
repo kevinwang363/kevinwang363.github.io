@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f6">
+<title>World2Code: Beyond Rendering in Code World Models</title>
+<meta name="description" content="From a single video to a playable world. Follow a recorded action from the 3D proxy to the rendered video.">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="style.css?v=5fa85b4514da">
+<script defer src="data.js?v=a2db39e98ca4"></script><script defer src="worlds.js?v=2eca2d5e9862"></script><script defer src="player.js?v=d021f6dbe991"></script>
+</head>
+<body id="top">
+<header><div class="wrap mast">
+<a class="identity" href="#top" aria-label="World2Code home"><img src="mark.svg" width="32" height="32" alt=""><span>World2Code</span></a>
+<nav aria-label="Sections"><a href="#playgrounds">Playgrounds</a><a href="#evolution">Evolution</a><a href="#miniatures">Miniatures</a><a href="#physics">Physical edits</a><a href="#method">Method</a></nav>
+</div></header>
+<main>
+<section class="intro wrap">
+<h1>World2Code: <span>Beyond Rendering in Code World Models</span></h1>
+</section>
+<section class="wrap" id="playgrounds" aria-labelledby="playgroundsTitle">
+<div class="sectop" id="demos"><div><p class="kicker">01 &nbsp; / &nbsp; PLAYABLE WORLDS</p>
+<h2 id="playgroundsTitle">Turn a single video into a playable world.</h2></div></div>
+<div id="scenes" class="tabs" aria-label="Choose a scene"></div>
+<div id="interactions" class="subtabs" role="group" hidden aria-label="Choose an interaction"></div>
+<div id="mainPlayer" class="player" aria-label="Scene replay"></div>
+<div class="tip"><span>Recorded controls</span> Highlighted keys show recorded inputs. Select Wipe to compare the same frame.</div>
+<div class="after"><div><h3 id="sceneTitle"></h3><p id="sceneDesc"></p></div></div>
+</section>
+<section class="chapter wrap" id="evolution" aria-labelledby="evolutionTitle">
+<div class="sectop"><div><p class="kicker">02 &nbsp; / &nbsp; PROXY SELF-EVOLUTION</p>
+<h2 id="evolutionTitle">From a box to a latte.</h2></div>
+<p class="detail">The video model fills in spaces and objects the proxy leaves open. We reconstruct them from the generated frames so the player can explore, pick things up and take control.</p></div>
+<div class="tabs" id="evolutionTabs" role="group" aria-label="Choose an evolution story"></div>
+<div id="evolutionStages" role="group" aria-label="Jump to a stage of proxy evolution"></div>
+<div id="evolutionPlayer" class="player" aria-label="Garden to café, synchronized proxy and render"></div>
+<p class="caption" id="evolutionCaption"></p>
+</section>
+<section class="chapter wrap" id="miniatures" aria-labelledby="miniTitle">
+<div class="sectop"><div><p class="kicker">03 &nbsp; / &nbsp; GENERATED WORLDS</p>
+<h2 id="miniTitle">Step inside a miniature.</h2></div>
+<p class="detail">A box and a prompt guide a video model as it builds a miniature. Our agent reconstructs the scene from the video. Compare the proxy with the full-scale film, then try the actions in 3D.</p></div>
+<div class="tabs" id="worldTabs" aria-label="Choose a miniature"></div>
+<div id="miniPlayer" class="player miniature" aria-label="Synchronized proxy and film"></div>
+<div class="after"><div><h3 id="worldTitle"></h3><p id="worldDesc"></p></div>
+<a id="explore" target="_blank" rel="noopener">Explore 3D <span>↗</span></a></div>
+<p class="caption">The agent estimates cameras and geometry. The films are prerecorded. For people, the proxy view shows fixed figures and the renderer uses animated meshes. <span id="cableNote" hidden>The cable car starts from a <a href="https://jonbarron.info/mipnerf360/" target="_blank" rel="noopener">Mip-NeRF 360</a> photograph.</span></p>
+</section>
+<section class="chapter" id="physics"><div class="wrap">
+<div class="sectop"><div><p class="kicker">04 &nbsp; / &nbsp; PHYSICAL EDITS</p>
+<h2>Same input. Different motion.</h2></div>
+<p class="detail">Replay the same inputs as the surface or object changes. Compare the rendered motion, then switch to Proxies to see what the simulation predicts.</p></div>
+<div class="tabs" id="pairs" aria-label="Choose a physical edit"></div>
+<div id="pairPlayer" class="player" aria-label="Physical edit comparison"></div>
+<div class="after"><div><h3 id="pairTitle"></h3><p id="pairDesc"></p></div></div>
+<div id="results"></div>
+<p class="caption" id="physicsNote"></p>
+</div></section>
+<section id="method" class="chapter wrap">
+<div class="sectop"><div><p class="kicker">05 &nbsp; / &nbsp; METHOD</p>
+<h2>From pixels to play.</h2></div>
+<p class="detail">World2Code turns a single video into a playable 3D proxy. A video model then renders the player’s actions from the chosen viewpoint.</p></div>
+<div class="steps">
+<article><img src="media/method-0.jpg" alt="Original park video showing the bicycle by a bench"><h3><small>01</small>Reconstruct</h3><p>Recover cameras, object parts and spatial relationships from a single video.</p></article>
+<article><img src="media/method-1.jpg" alt="Reconstructed park with an interactive bicycle"><h3><small>02</small>Proxy</h3><p>Infer physical properties and compile the scene and its interactions into an executable world. Record the player’s actions as a proxy video.</p></article>
+<article><img src="media/method-3.jpg" alt="Rendered cyclist riding through the park"><h3><small>03</small>Render</h3><p>The video model uses the proxy’s depth, object labels and body poses together with timed prompts to generate natural movement and visual detail.</p></article>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><a class="identity" href="#top"><img src="mark.svg" width="27" height="27" alt="">World2Code</a><a href="#top">Back to top ↑</a></div></footer>
+<noscript>Enable JavaScript to view synchronized replays.</noscript>
+</body></html>
