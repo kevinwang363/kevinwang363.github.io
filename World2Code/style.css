@@ -23,6 +23,19 @@ nav a:hover,.after a:hover,footer a:hover{color:var(--hot)}
 .intro{text-align:center;padding:clamp(28px,3.2vw,55px) 0 clamp(30px,3.3vw,52px)}
 h1{font-size:clamp(48px,5.2vw,82px);font-weight:680;line-height:1.05;letter-spacing:-.066em;text-wrap:balance}
 h1 span{display:block;font-size:clamp(27px,3.14vw,50px);font-weight:550;line-height:1.14;letter-spacing:-.049em;margin-top:8px;text-wrap:balance}
+.paper-credits{margin-top:clamp(17px,1.8vw,26px);line-height:1.4}
+.paper-credits p,.paper-authors>span{display:flex;flex-wrap:wrap;justify-content:center;gap:.22em 1.2em}
+.paper-credits sup{font-size:.69em;line-height:0;vertical-align:super;font-weight:600;color:var(--hot)}
+.paper-authors{font-size:clamp(14px,2.15vw,20px);font-weight:500;letter-spacing:-.018em}
+.paper-authors span span,.paper-affiliations span,.paper-roles span{white-space:nowrap}
+.paper-authors sup{margin-left:.13em}
+.paper-affiliations{margin-top:8px;font-size:clamp(13px,1.5vw,16px);color:#474d49}
+.paper-roles{margin-top:6px;color:var(--dim);font-size:clamp(12px,1.2vw,14px)}
+.paper-affiliations sup,.paper-roles sup{margin-right:.25em}
+@media(max-width:640px){
+ .paper-authors{font-size:clamp(14px,4.05vw,17px)}
+ .paper-credits p,.paper-authors>span{column-gap:.85em}
+}
 #playgrounds .sectop{border-top:1px solid var(--line);padding-top:clamp(24px,2.5vw,40px);margin-bottom:22px}
 #playgrounds .kicker{margin-bottom:12px}
 #playgroundsTitle{text-wrap:balance}
