@@ -26,10 +26,14 @@ h1 span{display:block;font-size:clamp(27px,3.14vw,50px);font-weight:550;line-hei
 .paper-credits{margin-top:clamp(17px,1.8vw,26px);line-height:1.4}
 .paper-credits p,.paper-authors>span{display:flex;flex-wrap:wrap;justify-content:center;gap:.22em 1.2em}
 .paper-credits sup{font-size:.69em;line-height:0;vertical-align:super;font-weight:600;color:var(--hot)}
+.paper-credits .paper-authors{flex-direction:column;row-gap:.15em}
 .paper-authors{font-size:clamp(14px,2.15vw,20px);font-weight:500;letter-spacing:-.018em}
 .paper-authors span span,.paper-affiliations span,.paper-roles span{white-space:nowrap}
 .paper-authors sup{margin-left:.13em}
 .paper-affiliations{margin-top:8px;font-size:clamp(13px,1.5vw,16px);color:#474d49}
+.paper-emails{margin:9px auto 0;font:clamp(11px,1.22vw,14px)/1.55 var(--mono);color:var(--dim);text-wrap:balance}
+.paper-emails a{white-space:nowrap}
+.paper-emails a:hover,.paper-emails a:focus-visible{color:var(--hot);text-decoration:underline}
 .paper-roles{margin-top:6px;color:var(--dim);font-size:clamp(12px,1.2vw,14px)}
 .paper-affiliations sup,.paper-roles sup{margin-right:.25em}
 .project-links{display:flex;justify-content:center;gap:10px;margin-top:clamp(16px,1.5vw,22px)}
@@ -39,6 +43,7 @@ h1 span{display:block;font-size:clamp(27px,3.14vw,50px);font-weight:550;line-hei
 a.project-link:hover{background:var(--hot)}
 @media(max-width:640px){
  .paper-authors{font-size:clamp(14px,4.05vw,17px)}
+ .paper-authors>span:first-child{max-width:22em;align-self:center}
  .paper-credits p,.paper-authors>span{column-gap:.85em}
 }
 #playgrounds .sectop{border-top:1px solid var(--line);padding-top:clamp(24px,2.5vw,40px);margin-bottom:22px}
