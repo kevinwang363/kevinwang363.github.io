@@ -28,9 +28,16 @@ function pane(role,label,asset,material='',overlay=''){
  return '<div class="pane '+role+'" data-name="'+name+'"><div class="paneHead"><strong>'+label+'</strong>'+tag+button('zoom','Enlarge '+name,'zoom')+'</div><div class="screen">'+video(asset,role,role==='source')+'</div>'+overlay+'</div>';
 }
 const dpad=['W','A','S','D'];
+// Keep recorded actions and raw inputs intact. Only direction labels use
+// the controlled subject's basis. Key navigation follows those same labels.
+function displaySpans(d){
+ return d.bodyDirections
+  ? d.spans.filter(([, , key])=>!dpad.includes(key)).concat(d.bodyDirections)
+  : d.spans;
+}
 const fmt=n=>String(Math.floor(n/60))+':'+String(Math.floor(n%60)).padStart(2,'0');
 function keyHTML(code,label,active){
- let message=active?'Jump to next '+(label||code)+' input':'No '+code+' input in this recording';
+ let message=active?'Jump to next '+(label||code)+' highlight':'No '+code+' highlight in this recording';
  return '<button class="key" type="button" title="'+message+'" aria-label="'+message+'" data-key="'+code+'" '+(active?'':'disabled')+'><kbd>'+code+'</kbd>'+(label||'')+'</button>';
 }
 // Comparisons share a timeline. Each pane has its own measurements.
@@ -38,7 +45,7 @@ function conditionAsset(d,index){
  return d.source+String.fromCharCode(65+index);
 }
 function comparisonOverlay(d,index){
- const active=k=>d.spans.some(s=>s[2]===k);
+ const spans=displaySpans(d),active=k=>spans.some(s=>s[2]===k);
  const pad=dpad.map(k=>keyHTML(k,null,active(k))).join('');
  const actions=d.actions.map(a=>keyHTML(a.key,a.name,active(a.key))).join('');
  const meters=d.metrics.map((m,j)=>{
@@ -47,7 +54,7 @@ function comparisonOverlay(d,index){
   return '<div class="meter" data-index="'+j+'"><span>'+label[0].toUpperCase()+label.slice(1)+'</span><b></b></div>';
  }).join('');
  const stage='<span class="stageText" data-pane="'+index+'"></span>';
- const controls=d.spans.length?'<div class="pad" aria-label="Recorded directional controls">'+pad+'</div>'+
+ const controls=d.spans.length?'<div class="pad" aria-label="Directions relative to the controlled subject">'+pad+'</div>'+
   '<div class="keys">'+actions+stage+'</div>':stage;
  return '<div class="panelInputs">'+controls+'</div><div class="metrics">'+meters+'</div>';
 }
@@ -74,6 +81,7 @@ class Player{
  load(id,variant='render',at=0){
   this.pause(false);
   const mini=variant==='miniature',d=this.d=mini?window.MINIATURES[id]:library[id],p=this.paired,el=this.root;
+  this.shownSpans=p?displaySpans(d):d.spans;
   this.sourceOffset=0;
   this.observer?.disconnect();
   this.variant=variant;this.focus=null;this.wiping=false;
@@ -228,7 +236,7 @@ class Player{
   this.draw(t);
  }
  nextKey(key){
-  const entries=this.d.spans.filter(x=>x[2]===key);
+  const entries=this.shownSpans.filter(x=>x[2]===key);
   if(!entries.length)return;
   const t=this.master.currentTime;
   const next=entries.find(x=>x[0]/this.d.hz>t+.075)||entries[0];
@@ -256,7 +264,9 @@ class Player{
   if(k===this.prev)return;
   this.prev=k;
   for(const b of this.keys){
-   const lit=d.spans.some(([a,z,s])=>s===b.dataset.key&&k>=a&&k<Math.max(z,a+20));
+   // A short tap stays visible. Extending a direction could show two
+   // opposite keys at the same time during a turn.
+   const lit=this.shownSpans.some(([a,z,s])=>s===b.dataset.key&&k>=a&&k<(dpad.includes(s)?z:Math.max(z,a+20)));
    b.classList.toggle('lit',lit);
   }
   const row=d.rows[Math.min(d.rows.length-1,Math.floor(t*d.rate))];
@@ -352,7 +362,7 @@ class Recording extends PackedReplay{
   this.ctx=q('canvas').getContext('2d',{alpha:false});
   v.onseeked=v.onloadeddata=v.onpause=()=>{if(v===this.master)this.paint()};
   this.wipe(!!this.wiping);
-  v.setAttribute('aria-label',d.title+' — Input video, proxy and render with recorded controls');
+  v.setAttribute('aria-label',d.title+' — Input video, proxy and render with subject-relative directions and recorded actions');
   this.bindMovie();
  }
  // In normal playback the browser presents the packed movie directly.
@@ -458,7 +468,7 @@ const stories={
  },
  dragon:{
   tab:'Storybook dragon',title:'Two knights, one dragon.',movie:'storybook-dragon',strip:'dragon-stages',cover:100,frames:574,
-  caption:'The dragon has a single rigid skeleton in the proxy. The video model animates the wings and jaws. The keys replay the red knight’s movements.',
+  caption:'The dragon has a single rigid skeleton in the proxy. The video model animates the wings and jaws. The arrows show movement from the red knight’s point of view.',
   cues:[
    [0,'Book','Approach','Follow the camera across the study to an open book. The castle and two knights start as illustrations on the page.'],
    [124,'Castle','Generate','A box above the pages marks the space where the video model unfolds a castle, a bridge and two knights.'],
@@ -468,7 +478,7 @@ const stories={
   ]
  }
 };
-const evolutionMedia=file=>'media/'+file+'?v='+(/^(tabletop-bot|bot-stages)\./.test(file)?4:3);
+const evolutionMedia=file=>'media/'+file+'?v='+(file.startsWith('storybook-dragon.')?'f1a57fa1600b':/^(tabletop-bot|bot-stages)\./.test(file)?4:3);
 class Evolution extends PackedReplay{
  seek(t){
   // A visitor with autoplay disabled can pick a stage before the first play.
@@ -490,7 +500,7 @@ class Evolution extends PackedReplay{
   $('evolutionTitle').textContent=title;
   $('evolutionCaption').textContent=caption;
   this.root.setAttribute('aria-label',tab+', synchronized proxy and render');
-  this.root.style.setProperty('--poster','url(media/'+movie+'.jpg)');
+  this.root.style.setProperty('--poster','url('+evolutionMedia(movie+'.jpg')+')');
   this.end=frames/fps;
   this.d={id,duration:this.end,cues};
   const marks=cues.slice(1).map(([at])=>'<b style="left:'+100*at/frames+'%"></b>').join('');
@@ -505,7 +515,7 @@ class Evolution extends PackedReplay{
    if(this.wanted&&this.visible&&!this.playing)this.start(false);
   });
   this.root.innerHTML='<div class="evoFilm"><div class="evoFrame">'+
-   '<video muted playsinline loop preload="none" disablepictureinpicture poster="media/'+movie+'.jpg" src="'+evolutionMedia(movie+'.mp4')+'" aria-label="'+tab+' proxy and render"></video>'+
+   '<video muted playsinline loop preload="none" disablepictureinpicture poster="'+evolutionMedia(movie+'.jpg')+'" src="'+evolutionMedia(movie+'.mp4')+'" aria-label="'+tab+' proxy and render"></video>'+
    '<span class="sideTag">Proxy</span></div><canvas width="960" height="540" aria-hidden="true"></canvas>'+
    '<span class="sideTag">Render</span></div>'+this.controls(marks)+
    '<div class="evoNote"><strong></strong><p></p></div>';
