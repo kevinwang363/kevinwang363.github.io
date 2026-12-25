@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://kevinwang363.github.io/World2Code/">
 <meta name="description" content="From a single video to a playable world. Follow a recorded action from the 3D proxy to the rendered video.">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=a018b8aa788b">
-<script defer src="data.js?v=cf4f2c1042b7"></script><script defer src="worlds.js?v=2eca2d5e9862"></script><script defer src="player.js?v=db33743a4cd0"></script>
+<link rel="stylesheet" href="style.css?v=b1014944b106">
+<script defer src="data.js?v=cf4f2c1042b7"></script><script defer src="worlds.js?v=2eca2d5e9862"></script><script defer src="player.js?v=17f1c7d9d2a5"></script>
 </head>
 <body id="top">
 <header><div class="wrap mast">
@@ -52,6 +52,15 @@
     </svg>
     Code
   </a>
+</div>
+<div class="overview" id="overview">
+  <video id="overviewVideo" aria-label="World2Code narrated overview" width="1920" height="1080" controls playsinline preload="none" poster="media/world2code-overview.jpg" src="media/world2code-overview.mp4">
+    <a href="media/world2code-overview.mp4">Watch the World2Code overview</a>
+  </video>
+  <button type="button" id="overviewPlay" aria-label="Play World2Code overview (2 minutes 19 seconds)" aria-controls="overviewVideo" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 13 35 24 18 35Z"/></svg>
+    <span>2:19</span>
+  </button>
 </div>
 </section>
 <section class="wrap" id="playgrounds" aria-labelledby="playgroundsTitle">

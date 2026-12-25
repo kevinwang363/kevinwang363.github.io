@@ -547,6 +547,15 @@ class Evolution extends PackedReplay{
 }
 const main=new Recording($('mainPlayer'),false),pair=new Player($('pairPlayer'),true);
 if(!embed){
+ const overview=$('overviewVideo'),playOverview=$('overviewPlay');
+ overview.controls=false;
+ playOverview.hidden=false;
+ playOverview.onclick=()=>{
+  playOverview.hidden=true;
+  overview.controls=true;
+  overview.focus({preventScroll:true});
+  overview.play().catch(()=>{ /* Native controls remain available for a retry. */ });
+ };
  const evolution=new Evolution($('evolutionPlayer'),false);
  for(const [id,story] of Object.entries(stories)){
   const node=document.createElement('button');
@@ -673,7 +682,7 @@ if(embed){
  if(window.parent!==window) new ResizeObserver(()=>window.parent.postMessage({type:'inverseCWM:height',scene:embed,height:document.body.offsetHeight},'*')).observe(document.body);
 }
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,button,a'))return;
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,button,a,#overviewVideo'))return;
  const v=viewers.find(v=>v.root.matches(':hover,:fullscreen,.pop'))||viewers.find(v=>v.visible);
  if(!v)return;
  if(e.key==='Escape'&&v.root.classList.contains('pop'))v.full();
