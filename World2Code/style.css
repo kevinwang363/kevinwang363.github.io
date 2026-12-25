@@ -27,15 +27,17 @@ h1 span{display:block;font-size:clamp(27px,3.14vw,50px);font-weight:550;line-hei
 .paper-credits p,.paper-authors>span{display:flex;flex-wrap:wrap;justify-content:center;gap:.22em 1.2em}
 .paper-credits sup{font-size:.69em;line-height:0;vertical-align:super;font-weight:500;color:var(--ink)}
 .paper-credits .paper-authors{flex-direction:column;row-gap:.22em;font-size:clamp(14px,2.15vw,20px);font-weight:600;letter-spacing:-.018em}
-.paper-authors a,.paper-affiliations span,.paper-roles span{white-space:nowrap}
-.paper-authors a{position:relative;color:#0969da}
-.paper-authors a>span{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1px}
-.paper-authors a:hover,.paper-authors a:focus-visible{color:#064993}
+.paper-authors .author,.paper-affiliations span,.paper-roles span{white-space:nowrap}
+.paper-authors .author{position:relative}
+.paper-credits a{color:#0969da}
+.paper-authors .author>a{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1px}
+.paper-credits a:hover,.paper-credits a:focus-visible{color:#064993}
 .paper-authors sup{margin-left:.1em}
-.paper-envelope{display:inline-block;font-size:1.45em;line-height:0;vertical-align:-.06em}
-.paper-authors .paper-envelope{margin-left:.06em}
+.paper-envelope{display:inline-block;position:relative;font-size:1.45em;line-height:1;vertical-align:-.06em}
+.paper-envelope::after{content:"";position:absolute;top:50%;left:50%;width:24px;height:24px;transform:translate(-50%,-50%)}
+.paper-authors .paper-envelope{margin-left:.16em}
 @media(min-width:641px){
- .paper-authors a+a::before{content:"";position:absolute;top:50%;left:-.6em;transform:translate(-50%,-50%);width:.16em;height:.16em;border-radius:50%;background:var(--dim)}
+ .paper-authors .author+.author::before{content:"";position:absolute;top:50%;left:-.6em;transform:translate(-50%,-50%);width:.16em;height:.16em;border-radius:50%;background:var(--dim)}
 }
 .paper-affiliations{margin-top:12px;font-size:clamp(13px,1.5vw,16px);color:#474d49}
 .paper-roles{margin-top:6px;color:var(--dim);font-size:clamp(12px,1.2vw,14px)}
