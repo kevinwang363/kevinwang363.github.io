@@ -278,7 +278,7 @@ class Player{
  }
 }
 function shotControls(d){
- const jumps=d.cues.map(c=>'<button type="button" title="Jump to '+c.phase+' at '+c.at+'s">'+c.phase+'</button>').join('');
+ const jumps=d.cues.map((c,i)=>'<button type="button" title="Jump to '+c.phase+' at '+c.at+'s"><small aria-hidden="true">'+ordinal(i)+'</small>'+c.phase+'</button>').join('');
  return '<div class="scriptDeck"><div class="jumpList" role="group" aria-label="Jump to shot">'+jumps+'</div>'+
   '<div class="cueLine"><span></span><p></p></div></div>';
 }
@@ -509,7 +509,7 @@ class Evolution extends PackedReplay{
   stages.style.setProperty('--stages','url('+evolutionMedia(strip+'.jpg')+')');
   stages.innerHTML=cues.map(([at,name],i)=>
    '<button type="button" aria-controls="evolutionPlayer" style="--shot:'+100*i/(cues.length-1)+'%">'+
-   '<span aria-hidden="true"></span><strong>'+name+'</strong><small>'+fmt(at/fps)+'</small></button>').join('');
+   '<span aria-hidden="true"></span><strong>'+name+'</strong><small><i aria-hidden="true">'+ordinal(i)+' · </i>'+fmt(at/fps)+'</small></button>').join('');
   const steps=Array.from(stages.children);
   steps.forEach((b,i)=>b.onclick=()=>{
    this.seek(cues[i][0]/fps+.002);
@@ -546,7 +546,33 @@ class Evolution extends PackedReplay{
   canvas.onclick=()=>this.toggle();
  }
 }
-// Each collection has two edits. Only the chosen triptych is loaded.
+function ordinal(index){return String(index+1).padStart(2,'0')}
+function showCount(button,count,unit){
+ const badge=document.createElement('span');
+ badge.className='choiceCount';
+ badge.setAttribute('aria-hidden','true');
+ badge.textContent=unit==='edits'?count+' edits':String(count);
+ button.setAttribute('aria-label',button.textContent+', '+count+' '+unit);
+ button.append(badge);
+}
+// Individual clips use stills from their own render. Only the selected video loads.
+function clipChoices(bar,entries,kind,playerId,select){
+ bar.replaceChildren();
+ entries.forEach((entry,i)=>{
+  const {id,label}=entry;
+  const b=document.createElement('button');
+  b.type='button';b.dataset.id=id;
+  b.setAttribute('aria-controls',playerId);
+  const preview=document.createElement('img');
+  preview.src='media/choices/'+id+'.jpg';preview.alt='';preview.loading='lazy';
+  const caption=document.createElement('span'),index=document.createElement('small');
+  index.textContent=kind+' '+ordinal(i);
+  caption.append(index,label);
+  b.append(preview,caption);
+  b.onclick=()=>select(entry);
+  bar.append(b);
+ });
+}
 const editCollections=[
  {label:'La La Land', choices:[
   {id:'kiss',label:'Kiss',title:'A kiss at dusk',description:'The dancers take each other’s hands, step closer and kiss as the city lights come on.'},
@@ -568,22 +594,13 @@ const editCollections=[
 function setupEditing(){
  const player=new Recording($('editPlayer'),false);
  const groups=$('editGroups'),choices=$('editChoices');
- function addChoice(container,entry,select){
-  const b=document.createElement('button');
-  b.type='button';b.textContent=entry.label;b.dataset.id=entry.id;
-  b.setAttribute('aria-controls','editPlayer');
-  b.onclick=()=>select(entry);
-  container.append(b);
-  return b;
- }
  function choose(group,edit,user=true){
   const first=group.choices[0].id;
   if(choices.dataset.collection!==first){
    activate('editGroups',first);
    choices.dataset.collection=first;
    choices.setAttribute('aria-label',group.label+' edits');
-   choices.replaceChildren();
-   for(const entry of group.choices)addChoice(choices,entry,selected=>choose(group,selected));
+   clipChoices(choices,group.choices,'Edit','editPlayer',entry=>choose(group,entry));
   }
   activate('editChoices',edit.id);
   $('editTitle').textContent=edit.title;
@@ -599,11 +616,15 @@ function setupEditing(){
  }
  for(const group of editCollections){
   const first=group.choices[0];
-  const b=addChoice(groups,{id:first.id,label:group.label},()=>choose(group,first));
-  b.className='tab';
+  const b=document.createElement('button');
+  b.type='button';b.className='tab';b.dataset.id=first.id;
+  b.setAttribute('aria-controls','editChoices editPlayer');
+  b.onclick=()=>choose(group,first);
   const img=document.createElement('img');
   img.alt='';img.loading='lazy';img.src='media/edits/'+first.id+'-thumb.jpg';
-  b.prepend(img);
+  b.append(img,group.label);
+  showCount(b,group.choices.length,'edits');
+  groups.append(b);
  }
  const id=params.get('edit');
  const initial=editCollections.find(g=>g.choices.some(e=>e.id===id))||editCollections[0];
@@ -654,13 +675,17 @@ function sceneFor(id){
  return scenes.find(([key,,actions])=>key===id||actions?.some(([action])=>action===id));
 }
 const pairs=[['weather','Changing weather'],['spill','Spilled water'],['floor','Chair on wood / ice'],['road','Car on asphalt / ice'],['material','Chair material']];
-function tabs(container,data,fn,mini=false){
- for(const [id,title]of data){
+function tabs(container,data,fn){
+ for(const [id,title,actions]of data){
   const node=document.createElement('button');
-  node.className=mini?'':'tab';node.dataset.id=id;node.title=title;
+  node.type='button';node.className='tab';node.dataset.id=id;node.title=title;
   const d=library[id];const asset=d.pair?conditionAsset(d,d.pair.length-1)+'-anchor':id==='fridge'?'roomA-anchor':id+'-render';
   const version=d.mediaVersion?'?v='+d.mediaVersion:'';
-  node.innerHTML=(mini?'':'<img src="media/'+asset+'.jpg'+version+'" alt="">')+title;
+  node.innerHTML='<img src="media/'+asset+'.jpg'+version+'" alt="">'+title;
+  if(actions){
+   showCount(node,actions.length,'actions');
+   node.setAttribute('aria-controls','interactions mainPlayer');
+  }
   node.onclick=()=>fn(id,true);$(container).append(node);
  }
 }
@@ -678,12 +703,11 @@ function select(id,user=false){
  const bar=$('interactions');
  if(bar.dataset.scene!==scene){
   bar.dataset.scene=scene;
-  bar.replaceChildren();
   bar.hidden=!actions;
   if(actions){
    bar.setAttribute('aria-label',title+' interactions');
-   tabs('interactions',actions,select,true);
-  }
+   clipChoices(bar,actions.map(([id,label])=>({id,label})),'Action','mainPlayer',entry=>select(entry.id,true));
+  }else bar.replaceChildren();
  }
  if(actions)activate('interactions',id);
  if(user)main.wanted=true;
