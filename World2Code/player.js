@@ -551,7 +551,7 @@ function showCount(button,count,unit){
  const badge=document.createElement('span');
  badge.className='choiceCount';
  badge.setAttribute('aria-hidden','true');
- badge.textContent=unit==='edits'?count+' edits':String(count);
+ badge.textContent=String(count);
  button.setAttribute('aria-label',button.textContent+', '+count+' '+unit);
  button.append(badge);
 }
