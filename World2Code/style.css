@@ -461,7 +461,6 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.6em;padding
 #editing{margin-top:0;border-top:0}
 #editHeading{text-wrap:balance}
 #editPlayer .wipe .divider{background:white}
-#editNote{margin-top:10px}
 @media(max-width:760px){
  #editGroups{flex-wrap:wrap;justify-content:center}
  #editGroups .tab{padding:7px 10px}

@@ -555,13 +555,13 @@ const editCollections=[
  {label:'World Cup', choices:[
   {id:'mbappe',label:'Mbappé',title:'A save to the left',description:'Martínez dives left to stop Mbappé’s penalty. He raises a fist as Mbappé puts his hands on his head.'},
   {id:'muani',label:'Kolo Muani',title:'A save to the right',description:'Martínez gets a glove to Kolo Muani’s shot and sends the ball wide of the right post.'}
- ],note:'Both saves are fictional. We composited the ball near the goalkeeper and aligned the three views at the kick and save.'},
+ ]},
  {label:'The Avengers', choices:[
   {id:'loki',label:'Loki',title:'The decoy',description:'The figure Hulk slams into the floor dissolves into green sparks. Loki reappears behind him and sends him flying.'},
   {id:'thor',label:'Thor',title:'The counterstrike',description:'Thor stops Hulk’s punch with one hand, then swings his hammer and knocks Hulk out of frame.'}
  ]},
  {label:'Bowling', choices:[
-  {id:'split',label:'Through the gap',frames:98,title:'A clean miss',description:'The ball passes through the gap between the standing pins without touching either side.',note:'We shifted the render by 15 frames to align the ball with the proxy.'},
+  {id:'split',label:'Through the gap',frames:98,title:'A clean miss',description:'The ball passes through the gap between the standing pins without touching either side.'},
   {id:'rack',label:'Into the gutter',frames:107,title:'Left of the pins',description:'The ball veers into the left gutter and rolls past the full rack. Every pin stays upright.'}
  ]}
 ];
@@ -588,9 +588,6 @@ function setupEditing(){
   activate('editChoices',edit.id);
   $('editTitle').textContent=edit.title;
   $('editDesc').textContent=edit.description;
-  const note=$('editNote');
-  note.textContent=edit.note||group.note||'';
-  note.hidden=!note.textContent;
   if(user)player.wanted=!prefersStill;
   player.load('edits/'+edit.id,{...edit,duration:(edit.frames||124)/24,mediaVersion:1});
   if(user){
