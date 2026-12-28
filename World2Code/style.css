@@ -323,13 +323,13 @@ footer .identity{color:var(--ink);font-size:19px}
 .sideTag.middle{left:calc(100% / 3 + var(--edge))}
 .sideTag.last{left:calc(200% / 3 + var(--edge))}
 .sideTag.right{left:auto;right:var(--edge)}
-#mainPlayer[data-wipe] .reference :is(.middle,.last){display:none}
-#mainPlayer[data-wipe] .reference{z-index:0}
-#mainPlayer[data-wipe] .reveal{z-index:1}
+:is(#mainPlayer,#editPlayer)[data-wipe] .reference :is(.middle,.last){display:none}
+:is(#mainPlayer,#editPlayer)[data-wipe] .reference{z-index:0}
+:is(#mainPlayer,#editPlayer)[data-wipe] .reveal{z-index:1}
 @media(max-width:760px){
  .player{--edge:6px}
  .sideTag{font-size:11px;padding:3px 6px}
- #mainPlayer:not([data-wipe]) .sideTag{font-size:clamp(9px,1.8vw,11px);padding:2px 5px}
+ :is(#mainPlayer,#editPlayer):not([data-wipe]) .sideTag{font-size:clamp(9px,1.8vw,11px);padding:2px 5px}
 }
 @container(max-width:310px){
  .paneHead{inset:5px 5px auto;gap:3px}
@@ -372,29 +372,29 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.6em;padding
 }
 
 /* One decoder supplies both the triptych and the interactive comparison. */
-#mainPlayer .reel{width:100%;margin-inline:auto}
-#mainPlayer .recording{display:block;width:100%;aspect-ratio:1920/360;background:#181b19;cursor:pointer}
-#mainPlayer .reference{position:relative;overflow:hidden}
-#mainPlayer .rail input{touch-action:pan-y}
+:is(#mainPlayer,#editPlayer) .reel{width:100%;margin-inline:auto}
+:is(#mainPlayer,#editPlayer) .recording{display:block;width:100%;aspect-ratio:1920/360;background:#181b19;cursor:pointer}
+:is(#mainPlayer,#editPlayer) .reference{position:relative;overflow:hidden}
+:is(#mainPlayer,#editPlayer) .rail input{touch-action:pan-y}
 
-#mainPlayer .mode{font-weight:550}
-#mainPlayer .reveal{display:none}
-#mainPlayer[data-wipe] .reel{display:grid;grid-template-columns:1fr 1fr;gap:3px}
-#mainPlayer[data-wipe] :is(.reference,.reveal){position:relative;display:block;min-width:0;aspect-ratio:16/9;overflow:hidden}
-#mainPlayer[data-wipe] .recording{position:absolute;bottom:0;left:0;width:300%;max-width:none}
-#mainPlayer canvas{width:100%;height:100%;display:block}
+:is(#mainPlayer,#editPlayer) .mode{font-weight:550}
+:is(#mainPlayer,#editPlayer) .reveal{display:none}
+:is(#mainPlayer,#editPlayer)[data-wipe] .reel{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+:is(#mainPlayer,#editPlayer)[data-wipe] :is(.reference,.reveal){position:relative;display:block;min-width:0;aspect-ratio:16/9;overflow:hidden}
+:is(#mainPlayer,#editPlayer)[data-wipe] .recording{position:absolute;bottom:0;left:0;width:300%;max-width:none}
+:is(#mainPlayer,#editPlayer) canvas{width:100%;height:100%;display:block}
 
-#mainPlayer .wipe input{touch-action:pan-y;outline-offset:-4px}
+:is(#mainPlayer,#editPlayer) .wipe input{touch-action:pan-y;outline-offset:-4px}
 /* Fade the separator just above the two baked-in readouts. */
-#mainPlayer .wipe .divider{background:linear-gradient(white 75%,transparent 79%);transform:translateX(-1px)}
-#mainPlayer .wipe .divider:after{background:#121917dc;border:2px solid white;color:#fff;width:29px;height:29px;box-shadow:0 1px 7px #0003;font:18px Arial,sans-serif;transform:translate(calc(-50% + 1px),-50%)}
-#mainPlayer:is(:fullscreen,.pop) .reel{max-width:calc((100dvh - 38px) * 5.333)}
-#mainPlayer:is(:fullscreen,.pop)[data-wipe] .reel{max-width:calc((100dvh - 38px) * 3.55)}
+:is(#mainPlayer,#editPlayer) .wipe .divider{background:linear-gradient(white 75%,transparent 79%);transform:translateX(-1px)}
+:is(#mainPlayer,#editPlayer) .wipe .divider:after{background:#121917dc;border:2px solid white;color:#fff;width:29px;height:29px;box-shadow:0 1px 7px #0003;font:18px Arial,sans-serif;transform:translate(calc(-50% + 1px),-50%)}
+:is(#mainPlayer,#editPlayer):is(:fullscreen,.pop) .reel{max-width:calc((100dvh - 38px) * 5.333)}
+:is(#mainPlayer,#editPlayer):is(:fullscreen,.pop)[data-wipe] .reel{max-width:calc((100dvh - 38px) * 3.55)}
 @media(max-width:760px){
- #mainPlayer[data-wipe] .reel{display:block;position:relative}
- #mainPlayer[data-wipe] .reference{position:absolute;inset:0;pointer-events:none}
- #mainPlayer[data-wipe] .reveal{background:#181b19}
- #mainPlayer:is(:fullscreen,.pop)[data-wipe] .reel{max-width:calc((100dvh - 38px) * 1.777)}
+ :is(#mainPlayer,#editPlayer)[data-wipe] .reel{display:block;position:relative}
+ :is(#mainPlayer,#editPlayer)[data-wipe] .reference{position:absolute;inset:0;pointer-events:none}
+ :is(#mainPlayer,#editPlayer)[data-wipe] .reveal{background:#181b19}
+ :is(#mainPlayer,#editPlayer):is(:fullscreen,.pop)[data-wipe] .reel{max-width:calc((100dvh - 38px) * 1.777)}
 }
 
 /* A single clock for the two views and the stages of proxy evolution. */
@@ -454,4 +454,27 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.6em;padding
 }
 @media(max-width:415px){
  .mast nav{gap:5px;font-size:clamp(10px,2.85vw,12px);letter-spacing:-.02em}
+}
+
+/* Counterfactual edits share the three-view player, without the keyboard readouts. */
+.embed #editing{display:none}
+#editing{margin-top:0;border-top:0}
+#editHeading{text-wrap:balance}
+#editPlayer .wipe .divider{background:white}
+#editNote{margin-top:10px}
+@media(max-width:760px){
+ #editGroups{flex-wrap:wrap;justify-content:center}
+ #editGroups .tab{padding:7px 10px}
+ .mast nav{gap:10px}
+}
+@media(max-width:680px){
+ .mast{height:auto;min-height:66px;padding-block:10px}
+ .mast .identity span{display:none}
+ .mast nav{display:grid;grid-template-columns:repeat(3,1fr);flex:1;margin-left:3vw;gap:7px 4px;text-align:center;font-size:12px}
+}
+@media(max-width:450px){
+ #editGroups{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #editGroups .tab{padding:5px 8px;gap:7px}
+ #editGroups .tab:not([aria-pressed=true]){background:#efeee9}
+ #editGroups .tab img{display:block;width:28px;height:23px}
 }

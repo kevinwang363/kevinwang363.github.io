@@ -331,11 +331,12 @@ class PackedReplay extends Player{
   if(this.visible&&this.wanted&&!document.hidden)this.start(false);
  }
 }
-// The three views, metrics and key presses are one precomposed video.
+// A single movie keeps input, proxy and render on the same frame.
 class Recording extends PackedReplay{
- load(id){
+ load(id,d=library[id]){
   this.pause(false);
-  const d=this.d=library[id],el=this.root;
+  this.d=d;
+  const el=this.root;
   this.end=d.duration;
   this.dragging=false;
   this.stopPainter();
@@ -345,7 +346,7 @@ class Recording extends PackedReplay{
    this.master.load();
   }
   const version=d.mediaVersion||5;
-  const marks=[...new Set(d.spans.filter(([,,k])=>!dpad.includes(k)).map(([a])=>a))]
+  const marks=[...new Set((d.spans||[]).filter(([,,k])=>!dpad.includes(k)).map(([a])=>a))]
    .map(a=>'<b style="left:'+100*a/d.hz/d.duration+'%"></b>').join('');
   el.innerHTML='<div class="reel">'+
    '<div class="reference"><video class="recording" muted playsinline loop preload="metadata" poster="media/'+id+'-triptych.jpg?v='+version+'" src="media/'+id+'-triptych.mp4?v='+version+'"></video><span class="sideTag">Input Video</span><span class="sideTag middle">Proxy</span><span class="sideTag last">Render</span></div>'+
@@ -362,7 +363,7 @@ class Recording extends PackedReplay{
   this.ctx=q('canvas').getContext('2d',{alpha:false});
   v.onseeked=v.onloadeddata=v.onpause=()=>{if(v===this.master)this.paint()};
   this.wipe(!!this.wiping);
-  v.setAttribute('aria-label',d.title+' — Input video, proxy and render with subject-relative directions and recorded actions');
+  v.setAttribute('aria-label',d.title+' — Input video, proxy and render'+(d.spans?' with subject-relative directions and recorded actions':' (AI-generated alternative outcome)'));
   this.bindMovie();
  }
  // In normal playback the browser presents the packed movie directly.
@@ -545,8 +546,75 @@ class Evolution extends PackedReplay{
   canvas.onclick=()=>this.toggle();
  }
 }
+// Each collection has two edits. Only the chosen triptych is loaded.
+const editCollections=[
+ {label:'La La Land', choices:[
+  {id:'kiss',label:'Kiss',title:'A kiss at dusk',description:'The dancers take each other’s hands, step closer and kiss as the city lights come on.'},
+  {id:'spar',label:'Fight',title:'A change of footwork',description:'The same turn leads into a boxing stance. The dancers trade punches, block and step back.'}
+ ]},
+ {label:'World Cup', choices:[
+  {id:'mbappe',label:'Mbappé',title:'A save to the left',description:'Martínez dives left to stop Mbappé’s penalty. He raises a fist as Mbappé puts his hands on his head.'},
+  {id:'muani',label:'Kolo Muani',title:'A save to the right',description:'Martínez gets a glove to Kolo Muani’s shot and sends the ball wide of the right post.'}
+ ],note:'Both saves are fictional. We composited the ball near the goalkeeper and aligned the three views at the kick and save.'},
+ {label:'The Avengers', choices:[
+  {id:'loki',label:'Loki',title:'The decoy',description:'The figure Hulk slams into the floor dissolves into green sparks. Loki reappears behind him and sends him flying.'},
+  {id:'thor',label:'Thor',title:'The counterstrike',description:'Thor stops Hulk’s punch with one hand, then swings his hammer and knocks Hulk out of frame.'}
+ ]},
+ {label:'Bowling', choices:[
+  {id:'split',label:'Through the gap',frames:98,title:'A clean miss',description:'The ball passes through the gap between the standing pins without touching either side.',note:'We shifted the render by 15 frames to align the ball with the proxy.'},
+  {id:'rack',label:'Into the gutter',frames:107,title:'Left of the pins',description:'The ball veers into the left gutter and rolls past the full rack. Every pin stays upright.'}
+ ]}
+];
+function setupEditing(){
+ const player=new Recording($('editPlayer'),false);
+ const groups=$('editGroups'),choices=$('editChoices');
+ function addChoice(container,entry,select){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=entry.label;b.dataset.id=entry.id;
+  b.setAttribute('aria-controls','editPlayer');
+  b.onclick=()=>select(entry);
+  container.append(b);
+  return b;
+ }
+ function choose(group,edit,user=true){
+  const first=group.choices[0].id;
+  if(choices.dataset.collection!==first){
+   activate('editGroups',first);
+   choices.dataset.collection=first;
+   choices.setAttribute('aria-label',group.label+' edits');
+   choices.replaceChildren();
+   for(const entry of group.choices)addChoice(choices,entry,selected=>choose(group,selected));
+  }
+  activate('editChoices',edit.id);
+  $('editTitle').textContent=edit.title;
+  $('editDesc').textContent=edit.description;
+  const note=$('editNote');
+  note.textContent=edit.note||group.note||'';
+  note.hidden=!note.textContent;
+  if(user)player.wanted=!prefersStill;
+  player.load('edits/'+edit.id,{...edit,duration:(edit.frames||124)/24,mediaVersion:1});
+  if(user){
+   const url=new URL(location.href);
+   url.searchParams.set('edit',edit.id);
+   url.hash='editing';
+   try{history.replaceState(null,'',url)}catch{}
+  }
+ }
+ for(const group of editCollections){
+  const first=group.choices[0];
+  const b=addChoice(groups,{id:first.id,label:group.label},()=>choose(group,first));
+  b.className='tab';
+  const img=document.createElement('img');
+  img.alt='';img.loading='lazy';img.src='media/edits/'+first.id+'-thumb.jpg';
+  b.prepend(img);
+ }
+ const id=params.get('edit');
+ const initial=editCollections.find(g=>g.choices.some(e=>e.id===id))||editCollections[0];
+ choose(initial,initial.choices.find(e=>e.id===id)||initial.choices[0],false);
+}
 const main=new Recording($('mainPlayer'),false),pair=new Player($('pairPlayer'),true);
 if(!embed){
+ setupEditing();
  const overview=$('overviewVideo'),playOverview=$('overviewPlay');
  overview.controls=false;
  playOverview.hidden=false;
