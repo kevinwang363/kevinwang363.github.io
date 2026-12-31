@@ -489,22 +489,67 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.6em;padding
  .mast nav{gap:5px;font-size:clamp(10px,2.85vw,12px);letter-spacing:-.02em}
 }
 
+/* The cut strip reuses each camera's color from the reconstructed scene. */
+.embed #cameras{display:none}
+#cameras{margin-top:0;border-top:0}
+#cameraHeading{text-wrap:balance}
+#cameraTabs{justify-content:center}
+#cameraPlayer{background:#101923}
+.cameraFilm{width:100%;margin-inline:auto;cursor:pointer}
+.cameraFilm video{display:block;width:100%;aspect-ratio:1920/860}
+.cameraFilm canvas{display:none;width:100%}
+.cameraCuts{display:flex;gap:4px;padding:13px var(--pad) 4px}
+.cameraCuts button{flex-basis:0;min-width:31px;height:28px;color:var(--cam);background:color-mix(in srgb,var(--cam) 17%,#101923);font:600 13px var(--mono);border-radius:5px}
+.cameraCuts button[data-camera=A]{--cam:#5edccb}
+.cameraCuts button[data-camera=B]{--cam:#ffbb60}
+.cameraCuts button[data-camera=C]{--cam:#82b6ff}
+.cameraCuts button[data-camera=D]{--cam:#ff897e}
+.cameraCuts button[data-camera=E]{--cam:#c5a2ff}
+.cameraCuts button[data-camera=F]{--cam:#cdf28e}
+.cameraCuts button:hover{box-shadow:inset 0 0 0 1px var(--cam)}
+.cameraCuts button[aria-current]{background:var(--cam);color:#101923}
+#cameraPlayer .bar{max-width:none}
+#cameraPlayer:is(:fullscreen,.pop) .cameraFilm{max-width:calc((100dvh - 88px) * 2.232)}
+@media(max-width:740px) and (orientation:portrait){
+ .cameraFilm video{position:absolute;top:0;left:0;opacity:0;pointer-events:none}
+ .cameraFilm canvas{display:block}
+ #cameraPlayer:is(:fullscreen,.pop) .cameraFilm{max-width:calc((100dvh - 132px) * .943)}
+}
+@media(max-width:640px){
+ #cameraTabs .tab{padding:8px 9px;gap:5px}
+ #cameraTabs .tab img{display:block;width:26px;height:22px}
+ .cameraCuts{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));padding-top:9px}
+ .cameraCuts button{min-width:0}
+}
+@media(max-width:640px) and (orientation:landscape){
+ #cameraPlayer:is(:fullscreen,.pop) .cameraFilm{max-width:calc((100dvh - 116px) * 2.232)}
+}
+@media(max-width:380px){
+ #cameraTabs .tab img{display:none}
+}
+
 /* Counterfactual edits share the three-view player, without the keyboard readouts. */
 .embed #editing{display:none}
-#editing{margin-top:0;border-top:0}
 #editHeading{text-wrap:balance}
 #editPlayer .wipe .divider{background:white}
 @media(max-width:960px){
  #editGroups{flex-wrap:wrap;justify-content:center}
  #editGroups .tab{padding:7px 10px}
 }
-@media(max-width:760px){
+@media(max-width:930px){
  .mast nav{gap:10px}
 }
-@media(max-width:680px){
+@media(max-width:790px){
  .mast{height:auto;min-height:66px;padding-block:10px}
  .mast .identity span{display:none}
- .mast nav{display:grid;grid-template-columns:repeat(3,1fr);flex:1;margin-left:3vw;gap:7px 4px;text-align:center;font-size:12px}
+ .mast nav{display:flex;flex-wrap:wrap;justify-content:center;flex:1;margin-left:3vw;gap:8px 3vw;text-align:center;font-size:12px}
+}
+@media(max-width:700px){
+ .mast nav a{flex-basis:21%}
+}
+@media(max-width:380px){
+ .mast nav{font-size:10.5px;column-gap:2vw}
+ .mast nav a{flex-basis:19%}
 }
 @media(max-width:640px){
  #editGroups{display:grid;grid-template-columns:1fr 1fr;gap:5px}

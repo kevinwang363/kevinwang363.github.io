@@ -8,13 +8,13 @@
 <link rel="canonical" href="https://kevinwang363.github.io/World2Code/">
 <meta name="description" content="From a single video to a playable world. Follow a recorded action from the 3D proxy to the rendered video.">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=472870d84143">
-<script defer src="data.js?v=cf4f2c1042b7"></script><script defer src="worlds.js?v=2eca2d5e9862"></script><script defer src="player.js?v=cc9d7ca9cc70"></script>
+<link rel="stylesheet" href="style.css?v=73675a4570af">
+<script defer src="data.js?v=cf4f2c1042b7"></script><script defer src="worlds.js?v=2eca2d5e9862"></script><script defer src="player.js?v=56fb2275946d"></script>
 </head>
 <body id="top">
 <header><div class="wrap mast">
 <a class="identity" href="#top" aria-label="World2Code home"><img src="mark.svg" width="32" height="32" alt=""><span>World2Code</span></a>
-<nav aria-label="Sections"><a href="#playgrounds">Playgrounds</a><a href="#evolution">Evolution</a><a href="#miniatures">Miniatures</a><a href="#physics">Physical edits</a><a href="#editing">Video editing</a><a href="#method">Method</a></nav>
+<nav aria-label="Sections"><a href="#playgrounds">Playgrounds</a><a href="#evolution">Evolution</a><a href="#miniatures">Miniatures</a><a href="#physics">Physical edits</a><a href="#cameras">Cameras</a><a href="#editing">Video editing</a><a href="#method">Method</a></nav>
 </div></header>
 <main>
 <section class="intro wrap">
@@ -101,8 +101,15 @@
 <div id="results"></div>
 <p class="caption" id="physicsNote"></p>
 </div></section>
+<section id="cameras" class="chapter wrap" aria-labelledby="cameraHeading">
+<div class="sectop"><div><p class="kicker">05 &nbsp; / &nbsp; MULTI-CAMERA REPLAY</p>
+<h2 id="cameraHeading">One scene, multiple angles.</h2></div>
+<p class="detail">Pick a shot to see the estimated camera position and field of view alongside the original footage and its 3D replay.</p></div>
+<div id="cameraTabs" class="tabs" role="group" aria-label="Choose a multi-camera scene"></div>
+<div id="cameraPlayer" class="player" role="group" aria-label="Multi-camera replay"></div>
+</section>
 <section id="editing" class="chapter wrap" aria-labelledby="editHeading">
-<div class="sectop"><div><p class="kicker">05 &nbsp; / &nbsp; APPLICATIONS</p>
+<div class="sectop"><div><p class="kicker">06 &nbsp; / &nbsp; APPLICATIONS</p>
 <h2 id="editHeading">Counterfactual Video Editing</h2></div>
 <p class="detail">We change how people and objects move in the 3D proxy. The video model uses the edited motion and the original opening frame to render a new outcome.</p></div>
 <div id="editGroups" class="tabs" role="group" aria-label="Choose a video collection"></div>
@@ -111,7 +118,7 @@
 <div class="after" aria-live="polite" aria-atomic="true"><div><h3 id="editTitle"></h3><p id="editDesc"></p></div></div>
 </section>
 <section id="method" class="chapter wrap">
-<div class="sectop"><div><p class="kicker">06 &nbsp; / &nbsp; METHOD</p>
+<div class="sectop"><div><p class="kicker">07 &nbsp; / &nbsp; METHOD</p>
 <h2>From pixels to play.</h2></div>
 <p class="detail">World2Code turns a single video into a playable 3D proxy. A video model then renders the player’s actions from the chosen viewpoint.</p></div>
 <div class="steps">

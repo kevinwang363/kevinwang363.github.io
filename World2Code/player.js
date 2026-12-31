@@ -630,8 +630,110 @@ function setupEditing(){
  const initial=editCollections.find(g=>g.choices.some(e=>e.id===id))||editCollections[0];
  choose(initial,initial.choices.find(e=>e.id===id)||initial.choices[0],false);
 }
+// Cut times use the original frame indices, including repeat visits to a camera.
+const cameraReplays=[
+ {id:'avengers',title:'The Avengers',fps:30,frames:332,cuts:[[0,'A'],[77,'B'],[244,'C'],[313,'D']]},
+ {id:'world-cup',title:'World Cup',fps:30,frames:698,cuts:[[0,'A'],[122,'B'],[296,'C'],[376,'D'],[439,'C'],[512,'E']]},
+ {id:'friends',title:'Friends',fps:25,frames:1604,cuts:[[0,'A'],[70,'B'],[305,'C'],[397,'D'],[423,'E'],[645,'F'],[681,'E'],[874,'C'],[907,'A'],[938,'C'],[987,'D'],[997,'C'],[1057,'A'],[1149,'D'],[1231,'C'],[1321,'B']]}
+];
+class CameraReplay extends PackedReplay{
+ load(scene){
+  this.pause(false);
+  if(this.master){
+   this.portrait.removeEventListener('change',this.repaint);
+   this.master.onerror=this.master.oncanplay=this.master.onloadeddata=this.master.onseeked=this.master.ontimeupdate=null;
+   this.master.removeAttribute('src');
+   this.master.load();
+  }
+  const {id,title,fps,frames,cuts}=scene, asset='media/cameras/'+id;
+  this.d=scene;
+  this.dragging=false;
+  this.end=frames/fps;
+  activate('cameraTabs',id);
+  const marks=cuts.slice(1).map(([at])=>'<b style="left:'+100*at/frames+'%"></b>').join('');
+  this.root.innerHTML='<div class="cameraFilm">'+
+   '<video playsinline muted loop preload="none" disablepictureinpicture poster="'+asset+'.jpg" src="'+asset+'.mp4" aria-label="'+title+' footage, proxy and camera layout"></video>'+
+   '<canvas width="1076" height="1140" aria-hidden="true"></canvas></div>'+
+   '<div class="cameraCuts" role="group" aria-label="Jump to a shot" style="--columns:'+Math.min(8,cuts.length)+'"></div>'+
+   this.controls(marks);
+  const row=this.root.querySelector('.cameraCuts');
+  const buttons=cuts.map(([at,cam],i)=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.textContent=cam;
+   b.dataset.camera=cam;
+   b.title='Shot '+(i+1)+' of '+cuts.length+', camera '+cam+' at '+fmt(at/fps);
+   b.setAttribute('aria-label',b.title);
+   b.style.flexGrow=(cuts[i+1]?.[0]??frames)-at;
+   b.onclick=()=>{
+    if(!this.master.readyState)this.master.preload='auto';
+    this.seek((at+.1)/fps);
+   };
+   row.append(b);
+   return b;
+  });
+  // On phones, place input and proxy side by side above the camera map.
+  // The poster and the decoded frames use the same crop rectangles.
+  const portrait=this.portrait=matchMedia('(max-width: 740px) and (orientation: portrait)');
+  const canvas=this.root.querySelector('canvas'),v=this.root.querySelector('video');
+  const poster=new Image();
+  let painted=null,prev=-1;
+  this.repaint=()=>{
+   if(!portrait.matches||v!==this.master)return;
+   const src=v.readyState>=2?v:poster;
+   if(src===poster&&!poster.naturalWidth){
+    if(!poster.src)poster.src=v.poster;
+    return;
+   }
+   const key=src===poster?-1:v.currentTime;
+   if(painted===key)return;
+   painted=key;
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(src,0,0,832,422,0,0,534,271);
+   ctx.drawImage(src,0,438,832,422,542,0,534,271);
+   ctx.drawImage(src,844,0,1076,860,0,280,1076,860);
+  };
+  canvas.onclick=()=>this.toggle();
+  poster.onload=v.onloadeddata=v.onseeked=this.repaint;
+  portrait.addEventListener('change',this.repaint);
+  this.draw=t=>{
+   if(!this.dragging)this.slider.value=t;
+   this.fill.style.width=100*t/this.end+'%';
+   this.time.textContent=fmt(t);
+   this.repaint();
+   let i=cuts.length-1;
+   while(i>0&&t*fps<cuts[i][0])i--;
+   if(i===prev)return;
+   if(prev>=0)buttons[prev].removeAttribute('aria-current');
+   buttons[i].setAttribute('aria-current','step');
+   prev=i;
+  };
+  this.bindMovie();
+ }
+}
+function setupCameras(){
+ const player=new CameraReplay($('cameraPlayer'),false);
+ for(const scene of cameraReplays){
+  const node=document.createElement('button');
+  node.type='button';node.className='tab';node.dataset.id=scene.id;
+  node.setAttribute('aria-controls','cameraPlayer');
+  node.innerHTML='<img loading="lazy" alt="" src="media/cameras/'+scene.id+'-thumb.jpg">'+scene.title;
+  node.onclick=()=>{
+   if(player.d===scene)return;
+   player.wanted=!prefersStill;
+   player.load(scene);
+   const url=new URL(location.href);
+   url.searchParams.set('camera',scene.id);
+   url.hash='cameras';
+   try{history.replaceState(null,'',url)}catch{}
+  };
+  $('cameraTabs').append(node);
+ }
+ player.load(cameraReplays.find(scene=>scene.id===params.get('camera'))||cameraReplays[0]);
+}
 const main=new Recording($('mainPlayer'),false),pair=new Player($('pairPlayer'),true);
 if(!embed){
+ setupCameras();
  setupEditing();
  const overview=$('overviewVideo'),playOverview=$('overviewPlay');
  overview.controls=false;
@@ -776,5 +878,5 @@ document.addEventListener('keydown',e=>{
  if(!v)return;
  if(e.key==='Escape'&&v.root.classList.contains('pop'))v.full();
  if(e.code==='Space'){e.preventDefault();v.toggle()}
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();v.seek(v.master.currentTime+(e.key==='ArrowRight'?1:-1)/24)}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();v.seek(v.master.currentTime+(e.key==='ArrowRight'?1:-1)/(v.d?.fps||24))}
 });
